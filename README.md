@@ -1,24 +1,30 @@
 # My Gas Station
 
-A standalone browser-based gas station management simulator built with HTML, CSS and JavaScript.
+A standalone browser-based gas station management simulator with an original, real-time procedural 3D environment powered by Three.js.
 
-## Gameplay
-- Serve drivers by selecting a customer and holding the fuel button until the requested litres are delivered.
-- Handle five fuel types: AI-92, AI-95, AI-98, diesel and gas.
-- Set retail prices and order fuel from suppliers.
-- Build more pumps, a shop, coffee stand, car wash, tire service, detailing and EV charging.
-- Hire staff, run advertising campaigns, track finances and complete goals.
-- Pan and zoom the isometric station map with mouse or touch.
-- Progress is saved automatically in the browser.
+## 3D world
+- A custom 3D station environment with a fuel canopy, pumps, convenience store, road, trees, parking and service buildings.
+- Vehicles move into the customer queue and drive to their assigned pump.
+- Orbit the camera by dragging, zoom with the mouse wheel or pinch with two fingers on touchscreens.
+- Click a car in the 3D world or select it from the queue.
 
-## Publish with GitHub Pages
-Open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, then click **Save**.
+## Management gameplay
+- Choose a customer and hold the refuelling button to deliver the requested amount.
+- Five fuel types: AI-92, AI-95, AI-98, diesel and gas.
+- Set retail prices, order fuel from suppliers, and manage stock.
+- Build a shop, coffee stand, car wash, tire service, detailing and EV charging.
+- Hire staff, run advertising campaigns, manage daily finances and complete objectives.
+- Browser autosave.
+
+## GitHub Pages
+Open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then Save.
 
 Game URL: https://rahmatullayevodil007-art.github.io/My-Gas-Station/
 
 ## Files
-- `index.html`: game interface and navigation.
-- `styles.css`: responsive visual design.
-- `game.js`: gameplay, simulation, economy and local save system.
+- `index.html` — game interface and navigation.
+- `styles.css` — responsive interface and 3D viewport.
+- `game.js` — economy, customer orders and game simulation.
+- `scene3d.js` — procedural Three.js world and camera controls.
 
-This is an original implementation inspired by the general gas-station management simulator genre; it does not use the original game's source code or artwork.
+The scene uses original procedural geometry. It does not copy another game's source code, artwork, textures or 3D models.
