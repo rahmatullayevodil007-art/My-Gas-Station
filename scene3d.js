@@ -263,7 +263,7 @@ function makeCar(type) {
 plane(ground, 105, 82, 0, -0.32, 0, 0x8eaa83);
 plane(ground, 105, 11, 0, -0.18, 23, 0x535e62);
 for (let x = -50; x < 51; x += 8) box(ground, 4, 0.025, 0.12, x, -0.1, 23, 0xe7dfbd);
-plane(ground, 49, 38, 0, -0.12, 1, 0xb6c7ae);
+plane(ground, 49, 38, 0, -0.12, 1, 0x747c7b);
 box(ground, 48, 0.13, 0.38, 0, -0.01, 19, 0xe9e1c9);
 for (let i = 0; i < 7; i++) {
   const x = -15 + i * 5;
@@ -312,7 +312,7 @@ function updateVehicles(data) {
       vehicleMap.set(id, group);
     }
     let x, z;
-    if (c.status === "fueling") {
+    if (c.status === "fueling" || c.status === "ready") {
       x = pumpPositions[Math.max(0, Math.min(3, c.pump || 0))];
       z = 2.7;
     } else {
