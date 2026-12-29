@@ -356,3 +356,16 @@ body:has(#tab-station.active) .toast { z-index: 50; }
   body:has(#tab-station.active) .main-nav { width: 150px; }
   body:has(#tab-station.active) .nav-btn span { font-size: 7px; }
 }
+
+body:has(#tab-station.active) .customer em.ready {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: rgba(112,218,136,.16);
+  color: #a8efb6;
+}
+@media(max-width:780px) {
+  body:has(#tab-station.active) .map-tools {
+    left: auto;
+    right: 8px;
+  }
+}
