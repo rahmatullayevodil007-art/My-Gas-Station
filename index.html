@@ -64,8 +64,9 @@
               <label class="control-label" for="fuelTypeSelect">Марка топлива</label>
               <select id="fuelTypeSelect" disabled></select>
               <div class="fill-meta"><span>Залито</span><b id="filledLitres">0.0 / 0 л</b></div>
-              <div class="fill-track"><i id="fillBar"></i></div>
+              <div class="fill-track"><i id="fillBar"></i><span class="fill-target" aria-hidden="true"></span></div>
               <button id="holdFuel" class="fuel-button" disabled>⛽ Удерживай, чтобы заправлять</button>
+              <button id="issueReceipt" class="receipt-button" type="button" disabled>✓ ГОТОВО — ВЫДАТЬ ЧЕК</button>
               <small class="fuel-hint" id="fuelHint">Сначала выбери машину.</small>
             </div>
           </section>
