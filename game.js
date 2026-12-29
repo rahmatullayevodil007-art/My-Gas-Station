@@ -83,7 +83,7 @@ function renderOrder(){
  select.innerHTML=fuelTypes.map(f=>'<option value="'+f.id+'" '+(f.id===c.fuel?"selected":"")+'>'+f.name+'</option>').join("");
  $("filledLitres").textContent=c.filled.toFixed(1)+" / "+c.litres+" л";
  $("fillBar").style.width=Math.min(100,c.filled/c.litres*100)+"%";
- btn.disabled=c.status!=="waiting"||!state.running||state.stock[c.fuel]<=0||freePump()<0;
+ btn.disabled=!state.filling&&(c.status!=="waiting"||!state.running||state.stock[c.fuel]<=0||freePump()<0);
  btn.classList.toggle("filling",state.filling);
  btn.textContent=state.filling?"● ИДЁТ ЗАПРАВКА — ОТПУСТИ":isReady?"✓ ЗАПРАВКА ЗАВЕРШЕНА":c.filled>0?"▶ ПРОДОЛЖИТЬ ЗАПРАВКУ":"⛽ Удерживай, чтобы заправлять";
  receipt.disabled=!isReady;
