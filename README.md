@@ -1,25 +1,24 @@
 # My Gas Station
 
-Браузерная игра-симулятор собственной АЗС, написанная на HTML, CSS и JavaScript.
+A standalone browser-based gas station management simulator built with HTML, CSS and JavaScript.
 
-## Как играть
-1. Выбирай ожидающего водителя в списке клиентов.
-2. Нажимай «Заправить клиента».
-3. Получай оплату после завершения обслуживания.
-4. Закупай топливо и улучшай станцию.
-5. Построй мини-маркет для дополнительного дохода.
+## Gameplay
+- Serve drivers by selecting a customer and holding the fuel button until the requested litres are delivered.
+- Handle five fuel types: AI-92, AI-95, AI-98, diesel and gas.
+- Set retail prices and order fuel from suppliers.
+- Build more pumps, a shop, coffee stand, car wash, tire service, detailing and EV charging.
+- Hire staff, run advertising campaigns, track finances and complete goals.
+- Pan and zoom the isometric station map with mouse or touch.
+- Progress is saved automatically in the browser.
 
-Прогресс автоматически сохраняется в браузере.
+## Publish with GitHub Pages
+Open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, then click **Save**.
 
-## Публикация через GitHub Pages
-1. Открой **Settings → Pages**.
-2. В разделе **Build and deployment** выбери **Deploy from a branch**.
-3. Выбери ветку **main**, папку **/(root)** и нажми **Save**.
+Game URL: https://rahmatullayevodil007-art.github.io/My-Gas-Station/
 
-После публикации:
-https://rahmatullayevodil007-art.github.io/My-Gas-Station/
+## Files
+- `index.html`: game interface and navigation.
+- `styles.css`: responsive visual design.
+- `game.js`: gameplay, simulation, economy and local save system.
 
-## Состав проекта
-- `index.html` — разметка игрового интерфейса.
-- `styles.css` — оформление и мобильная адаптация.
-- `game.js` — игровая логика, клиенты, экономика и сохранение.
+This is an original implementation inspired by the general gas-station management simulator genre; it does not use the original game's source code or artwork.
