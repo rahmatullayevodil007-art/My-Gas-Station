@@ -58,13 +58,37 @@ function finance(message,amount,type){state.history.unshift({day:state.day,time:
 function currentCustomer(){return state.customers.find(c=>c.id===state.selected)||null}
 function nextCustomer(){return {id:state.nextId++,name:people[Math.floor(Math.random()*people.length)],car:Math.floor(Math.random()*carNames.length),fuel:["ai92","ai92","ai92","ai95","ai95","ai98","diesel","gas"][Math.floor(Math.random()*8)],litres:8+Math.floor(Math.random()*15),wait:90,status:"waiting",filled:0,pump:null}}
 function activeAds(){return state.advertisingUntil>state.minute}
-function freePump(){const busy=state.customers.filter(c=>c.status==="fueling").map(c=>c.pump);for(let i=0;i<state.pumps;i++)if(!busy.includes(i))return i;return -1}
+function freePump(){const busy=state.customers.filter(c=>c.status==="fueling"||c.status==="ready").map(c=>c.pump);for(let i=0;i<state.pumps;i++)if(!busy.includes(i))return i;return -1}
 function addCustomer(){if(state.customers.length>=Math.min(8,3+state.pumps*2))return;const c=nextCustomer();state.customers.push(c);if(!state.selected)state.selected=c.id;log("На станцию приехал "+c.name+" · "+carNames[c.car]+".")}
 function setTab(tab){document.querySelectorAll(".tab-page").forEach(p=>p.classList.toggle("active",p.id==="tab-"+tab));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));renderTab(tab);window.scrollTo({top:0,behavior:"smooth"})}
 function renderTop(){ $("cashTop").textContent=money(state.cash);$("dayTop").textContent=state.day;$("repTop").textContent=state.rep+"%";$("cashKpi").textContent=money(state.cash);$("fuelKpi").textContent=Math.floor(totalStock())+" / "+state.capacity+" л";$("repKpi").textContent=state.rep+" / 100";$("servedKpi").textContent=state.served;$("fuelBar").style.width=Math.min(100,totalStock()/state.capacity*100)+"%";$("repBar").style.width=state.rep+"%";$("level").textContent=1+Math.floor(state.served/10);$("levelBar").style.width=(state.served%10)*10+"%";$("shiftPill").classList.toggle("paused",!state.running);$("shiftPill").innerHTML="<i></i> "+(state.running?"РАБОТАЕТ":"ПАУЗА");$("pauseBtn").textContent=state.running?"Ⅱ Пауза":"▶ Продолжить"}
-function renderQueue(){const box=$("customerList");$("queueCount").textContent=state.customers.length;$("mapVehicleCount").textContent=state.customers.length+" машин на станции";if(!state.customers.length){box.innerHTML='<div class="empty-state"><span>🚗</span><b>Пока нет клиентов</b><small>Машины скоро приедут.</small></div>'}else{box.innerHTML=state.customers.map(c=>'<button class="customer '+(c.id===state.selected?"selected":"")+'" data-customer="'+c.id+'"><span class="car-icon">'+carEmojis[c.car]+'</span><span><strong>'+c.name+' · '+carNames[c.car]+'</strong><small>'+fuel(c.fuel).name+' · '+c.litres+' л · ожидание '+Math.ceil(c.wait/60)+' мин.</small></span><em class="'+(c.status==="fueling"?"fueling":"")+'">'+(c.status==="fueling"?"ЗАПРАВКА":"ОЖИДАЕТ")+'</em></button>').join("")}renderOrder()}
-function renderOrder(){const c=currentCustomer(),btn=$("holdFuel"),select=$("fuelTypeSelect");if(!c){$("orderStatus").textContent="НЕ ВЫБРАН";$("orderDetails").textContent="Выбери автомобиль в очереди.";select.disabled=true;select.innerHTML="";$("filledLitres").textContent="0.0 / 0 л";$("fillBar").style.width="0%";btn.disabled=true;btn.textContent="⛽ Удерживай, чтобы заправлять";$("fuelHint").textContent="Сначала выбери машину.";return}
- $("orderStatus").textContent=c.status==="fueling"?"ЗАПРАВКА ИДЁТ":"ОЖИДАЕТ";$("orderDetails").textContent=c.name+" · "+carNames[c.car]+". Заказ: "+fuel(c.fuel).name+", "+c.litres+" литров.";select.disabled=c.status!=="waiting";select.innerHTML=fuelTypes.map(f=>'<option value="'+f.id+'" '+(f.id===c.fuel?"selected":"")+'>'+f.name+'</option>').join("");$("filledLitres").textContent=c.filled.toFixed(1)+" / "+c.litres+" л";$("fillBar").style.width=Math.min(100,c.filled/c.litres*100)+"%";btn.disabled=c.status!=="waiting"||!state.running||state.stock[c.fuel]<=0||freePump()<0;btn.classList.toggle("filling",state.filling);btn.textContent=state.filling?"● ИДЁТ ЗАПРАВКА — ОТПУСТИ":"⛽ Удерживай, чтобы заправлять";$("fuelHint").textContent=c.status==="fueling"?"Заправка выполняется.":!state.running?"Смена приостановлена.":state.stock[c.fuel]<=0?"Нет этого топлива на складе. Закажи поставку.":freePump()<0?"Все колонки заняты.":"Выбери правильную марку топлива и удерживай кнопку."}
+function renderQueue(){const box=$("customerList");$("queueCount").textContent=state.customers.length;$("mapVehicleCount").textContent=state.customers.length+" машин на станции";if(!state.customers.length){box.innerHTML='<div class="empty-state"><span>🚗</span><b>Пока нет клиентов</b><small>Машины скоро приедут.</small></div>'}else{box.innerHTML=state.customers.map(c=>'<button class="customer '+(c.id===state.selected?"selected":"")+'" data-customer="'+c.id+'"><span class="car-icon">'+carEmojis[c.car]+'</span><span><strong>'+c.name+' · '+carNames[c.car]+'</strong><small>'+fuel(c.fuel).name+' · '+c.litres+' л · ожидание '+Math.ceil(c.wait/60)+' мин.</small></span><em class="'+(c.status==="fueling"?"fueling":c.status==="ready"?"ready":"")+'">'+(c.status==="fueling"?"ЗАПРАВКА":c.status==="ready"?"ЧЕК":"ОЖИДАЕТ")+'</em></button>').join("")}renderOrder()}
+function renderOrder(){
+ const c=currentCustomer(),btn=$("holdFuel"),select=$("fuelTypeSelect"),receipt=$("issueReceipt");
+ if(!c){
+  $("orderStatus").textContent="НЕ ВЫБРАН";
+  $("orderDetails").textContent="Выбери автомобиль в очереди.";
+  select.disabled=true;select.innerHTML="";
+  $("filledLitres").textContent="0.0 / 0 л";
+  $("fillBar").style.width="0%";
+  btn.disabled=true;btn.textContent="⛽ Удерживай, чтобы заправлять";
+  $("fuelHint").textContent="Сначала выбери машину.";
+  receipt.disabled=true;
+  return;
+ }
+ const isFueling=c.status==="fueling",isReady=c.status==="ready";
+ $("orderStatus").textContent=isReady?"ГОТОВО К ЧЕКУ":isFueling?"ЗАПРАВКА ИДЁТ":c.filled>0?"ЗАПРАВКА ПРИОСТАНОВЛЕНА":"ОЖИДАЕТ";
+ $("orderDetails").textContent=c.name+" · "+carNames[c.car]+". Заказ: "+fuel(c.fuel).name+", "+c.litres+" литров.";
+ select.disabled=c.status!=="waiting";
+ select.innerHTML=fuelTypes.map(f=>'<option value="'+f.id+'" '+(f.id===c.fuel?"selected":"")+'>'+f.name+'</option>').join("");
+ $("filledLitres").textContent=c.filled.toFixed(1)+" / "+c.litres+" л";
+ $("fillBar").style.width=Math.min(100,c.filled/c.litres*100)+"%";
+ btn.disabled=c.status!=="waiting"||!state.running||state.stock[c.fuel]<=0||freePump()<0;
+ btn.classList.toggle("filling",state.filling);
+ btn.textContent=state.filling?"● ИДЁТ ЗАПРАВКА — ОТПУСТИ":isReady?"✓ ЗАПРАВКА ЗАВЕРШЕНА":c.filled>0?"▶ ПРОДОЛЖИТЬ ЗАПРАВКУ":"⛽ Удерживай, чтобы заправлять";
+ receipt.disabled=!isReady;
+ $("fuelHint").textContent=isReady?"Нужное количество залито. Выдай чек, чтобы отпустить автомобиль.":isFueling?"Заправка выполняется.":!state.running?"Смена приостановлена.":state.stock[c.fuel]<=0?"Нет этого топлива на складе. Закажи поставку.":freePump()<0?"Все колонки заняты.":"Выбери марку топлива и удерживай кнопку до отметки заказа.";
+}
 function renderStock(){const total=totalStock();$("stockSummary").innerHTML=fuelTypes.map(f=>'<div class="stock-line"><span>'+f.name+'</span><div class="mini-track"><i style="width:'+Math.min(100,state.stock[f.id]/state.capacity*100)+'%;background:'+f.color+'"></i></div><b>'+Math.floor(state.stock[f.id])+' л</b></div>').join("");}
 function renderEvents(){$("eventLog").innerHTML=state.events.slice(0,6).map(e=>typeof e==="string"?'<div class="event-item">• '+e+'</div>':'<div class="event-item"><time>'+e.time+'</time>'+e.message+'</div>').join("")}
 function renderGoal(){$("dayGoal").textContent="Обслужи "+5+" автомобилей";$("goalCount").textContent=Math.min(5,state.dayServed)+" / 5";$("goalBar").style.width=Math.min(100,state.dayServed/5*100)+"%"}
@@ -76,8 +100,50 @@ function renderStaff(){$("staffStats").innerHTML='<article><small>СОТРУДН
 function renderMarketing(){$("popularity").textContent=state.rep+" / 100";$("popularityBar").style.width=state.rep+"%";$("campaignGrid").innerHTML=campaigns.map(c=>'<article class="campaign"><span>'+c.icon+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><strong>'+money(c.cost)+'</strong><button data-ad="'+c.id+'" '+(state.cash<c.cost?"disabled":"")+'>'+(activeAds()?"Запустить снова":"Запустить рекламу")+'</button></article>').join("")}
 function renderFinance(){$("financeCards").innerHTML='<article><small>ДОХОДЫ СЕГОДНЯ</small><b class="positive">'+money(state.revenue)+'</b></article><article><small>РАСХОДЫ СЕГОДНЯ</small><b>'+money(state.expenses)+'</b></article><article><small>ПРИБЫЛЬ СЕГОДНЯ</small><b class="'+(state.revenue-state.expenses>=0?"positive":"")+'">'+money(state.revenue-state.expenses)+'</b></article><article><small>ВСЕГО ОБСЛУЖЕНО</small><b>'+state.served+'</b></article>';$("financeLog").innerHTML=state.history.length?state.history.map(h=>'<div class="finance-row"><time>День '+h.day+' · '+Math.floor(h.time/60)+':'+String(h.time%60).padStart(2,"0")+'</time><span>'+h.text+'</span><b style="color:'+(h.type==="in"?"#9ce6ae":"#ffbd70")+'">'+(h.type==="in"?"+":"−")+money(h.amount)+'</b></div>').join(""):'<p class="muted-note">Пока нет финансовых операций. Начни заправлять автомобили.</p>'}
 function renderTasks(){const target=5,profit=Math.max(0,state.totalRevenue-state.totalExpenses);const tasks=[{name:"Первые клиенты",desc:"Обслужи 5 автомобилей на своей станции.",p:Math.min(5,state.served),max:5,reward:"15 000 сум",done:state.served>=5},{name:"Растущий бизнес",desc:"Заработай 100 000 сум общей выручки.",p:Math.min(100000,state.totalRevenue),max:100000,reward:"20 000 сум",done:state.totalRevenue>=100000},{name:"Новая территория",desc:"Построй первую дополнительную постройку.",p:state.buildings.length+(state.pumps>1?1:0),max:1,reward:"10 000 сум",done:state.buildings.length>0||state.pumps>1},{name:"Хорошая репутация",desc:"Достигни репутации 90 пунктов.",p:state.rep,max:90,reward:"12 000 сум",done:state.rep>=90},{name:"Команда мечты",desc:"Найми двух сотрудников.",p:state.staff.length,max:2,reward:"15 000 сум",done:state.staff.length>=2}];$("taskList").innerHTML=tasks.map(t=>'<article class="task"><div class="task-head"><h3>'+t.name+'</h3><b style="color:'+(t.done?"#9ce6ae":"#ffca86")+'">'+(t.done?"ВЫПОЛНЕНО":"В ПРОЦЕССЕ")+'</b></div><p>'+t.desc+'</p><div class="task-progress"><i style="width:'+Math.min(100,t.p/t.max*100)+'%"></i></div><div class="task-bottom"><span>'+Math.floor(t.p).toLocaleString("ru-RU")+' / '+t.max.toLocaleString("ru-RU")+'</span><b>Награда: '+t.reward+'</b></div></article>').join("")}
-function startFill(){const c=currentCustomer();if(!c||c.status!=="waiting"||!state.running||state.filling)return;if(c.fuel!==$("fuelTypeSelect").value){toast("Клиент заказал "+fuel(c.fuel).name+". Выбери правильную марку!");return}const pump=freePump();if(pump<0){toast("Все колонки заняты.");return}if(state.stock[c.fuel]<=0){toast("Нет этого топлива на складе.");return}state.filling=true;c.status="fueling";c.pump=pump;state.selected=c.id;$("holdFuel").classList.add("filling");$("holdFuel").textContent="● ИДЁТ ЗАПРАВКА — ОТПУСТИ";state.fillFuel=c.fuel;log("Началась заправка автомобиля "+c.name+".");fillTimer=setInterval(()=>{const current=find(c.id);if(!current||!state.filling){stopFill();return}let step=.25;if(state.stock[current.fuel]<step)step=state.stock[current.fuel];if(step<=0){stopFill();toast("Топливо закончилось!");return}current.filled=Math.min(current.litres,current.filled+step);state.stock[current.fuel]-=step;if(current.filled>=current.litres){current.filled=current.litres;stopFill(true);completeFill(current)}else{renderTop();renderOrder();renderStock();drawMap();save()}},80)}
-function stopFill(completed=false){if(fillTimer){clearInterval(fillTimer);fillTimer=null}state.filling=false;const c=currentCustomer();if(c&&c.status==="fueling"&&!completed){c.status="waiting";c.pump=null;if(c.filled>0){let ratio=c.filled/c.litres;if(ratio>=.85){completeFill(c)}else{state.rep=Math.max(10,state.rep-2);toast("Заправлено частично. Клиент остался недоволен.");c.status="waiting"}}}renderStation();save()}
+function startFill(){
+ const c=currentCustomer();
+ if(!c||c.status!=="waiting"||!state.running||state.filling)return;
+ if(c.fuel!==$("fuelTypeSelect").value){toast("Клиент заказал "+fuel(c.fuel).name+". Выбери правильную марку!");return}
+ const pump=freePump();
+ if(pump<0){toast("Все колонки заняты.");return}
+ if(state.stock[c.fuel]<=0){toast("Нет этого топлива на складе.");return}
+ state.filling=true;c.status="fueling";c.pump=pump;state.selected=c.id;
+ $("holdFuel").classList.add("filling");
+ $("holdFuel").textContent="● ИДЁТ ЗАПРАВКА — ОТПУСТИ";
+ state.fillFuel=c.fuel;
+ log("Началась заправка автомобиля "+c.name+".");
+ fillTimer=setInterval(()=>{
+  const current=find(c.id);
+  if(!current||!state.filling){stopFill();return}
+  let step=.25;
+  if(state.stock[current.fuel]<step)step=state.stock[current.fuel];
+  if(step<=0){stopFill();toast("Топливо закончилось!");return}
+  current.filled=Math.min(current.litres,current.filled+step);
+  state.stock[current.fuel]-=step;
+  if(current.filled>=current.litres){
+   current.filled=current.litres;
+   stopFill(true);
+  }else{
+   renderTop();renderOrder();renderStock();drawMap();save();
+  }
+ },80);
+}
+function stopFill(completed=false){
+ if(fillTimer){clearInterval(fillTimer);fillTimer=null}
+ state.filling=false;
+ const c=currentCustomer();
+ if(c&&c.status==="fueling"){
+  if(completed||c.filled>=c.litres){
+   c.filled=c.litres;c.status="ready";
+   log("Заправка "+c.name+" завершена. Ожидает выдачи чека.");
+   toast("Заказ залит точно. Выдай чек клиенту.");
+  }else{
+   c.status="waiting";c.pump=null;
+   if(c.filled>0)toast("Заправка приостановлена. Можно продолжить этот заказ.");
+  }
+ }
+ renderStation();save();
+}
 function completeFill(c){const litres=c.filled;const price=state.prices[c.fuel];const revenue=Math.round(litres*price);const cost=Math.round(litres*fuel(c.fuel).buy);state.cash+=revenue;finance("Продажа "+fuel(c.fuel).name+" · "+litres.toFixed(1)+" л",revenue,"in");state.served++;state.dayServed++;state.rep=Math.min(100,state.rep+1);state.quests.cars++;log(c.name+" заправлен: "+litres.toFixed(1)+" л · выручка "+money(revenue)+".");if(state.staff.includes("manager"))state.rep=Math.min(100,state.rep+0);state.customers=state.customers.filter(x=>x.id!==c.id);state.selected=state.customers[0]?.id||null;state.filling=false;toast("Заказ выполнен! Выручка "+money(revenue));if(state.dayServed>=5){state.cash+=15000;finance("Бонус за цель дня",15000,"in");state.dayServed=0;log("Цель дня выполнена — бонус 15 000 сум!");toast("Цель выполнена! +15 000 сум.")}renderStation();save()}
 function purchaseFuel(id){const f=fuel(id),amount=50,cost=f.buy*amount,discount=state.staff.includes("buyer")?0.97:1;if(totalStock()+amount>state.capacity){toast("На складе недостаточно свободного места.");return}let realCost=Math.round(cost*discount);if(state.cash<realCost){toast("Недостаточно денег для закупки.");return}state.cash-=realCost;state.stock[id]+=amount;finance("Закупка "+f.name+" · "+amount+" л",realCost,"out");log("Поставщик доставил "+amount+" л топлива "+f.name+".");toast("На склад поступило "+amount+" л "+f.name+".");renderStation();renderPrices();save()}
 function changePrice(id,delta){state.prices[id]=Math.max(fuel(id).buy+20,Math.min(fuel(id).base*2,state.prices[id]+delta));renderPrices();save()}
@@ -102,7 +168,9 @@ document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>
 $("customerList").addEventListener("click",e=>{let b=e.target.closest("[data-customer]");if(b){state.selected=Number(b.dataset.customer);renderStation();save()}});
 $("fuelTypeSelect").addEventListener("change",e=>{const c=currentCustomer();if(c&&e.target.value!==c.fuel)toast("Внимание: клиент заказал "+fuel(c.fuel).name+".")});
 $("holdFuel").addEventListener("pointerdown",e=>{e.preventDefault();try{$("holdFuel").setPointerCapture(e.pointerId)}catch(_){}startFill()});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>$("holdFuel").addEventListener(ev,()=>{if(state.filling)stopFill()}));
+$("issueReceipt").addEventListener("click",()=>{const c=currentCustomer();if(c&&c.status==="ready")completeFill(c)});
 $("pauseBtn").onclick=()=>{state.running=!state.running;if(!state.running&&state.filling)stopFill();log(state.running?"Станция продолжает работу.":"Работа станции приостановлена.");renderStation();save()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.repeat){const tag=document.activeElement&&document.activeElement.tagName;if(tag!=="INPUT"&&tag!=="SELECT"&&tag!=="TEXTAREA")$("pauseBtn").click()}});
 $("resetGame").onclick=()=>{if(!confirm("Начать новую игру? Текущий прогресс будет удалён."))return;state=fresh();camera.x=0;camera.y=8;camera.zoom=1;renderStation();save();toast("Новая игра началась!")};
 $("fuelManagement").addEventListener("click",e=>{let b=e.target.closest("[data-price]");if(b)changePrice(b.dataset.price,Number(b.dataset.delta))});
 $("supplierList").addEventListener("click",e=>{let b=e.target.closest("[data-buy]");if(b)purchaseFuel(b.dataset.buy)});
