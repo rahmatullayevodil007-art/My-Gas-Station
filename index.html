@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b29">
+  <meta name="description" content="Управляй собственной заправкой в My Gas Station!">
+  <title>My Gas Station — Tycoon</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-icon">⛽</span><span><b>MY GAS</b><small>STATION TYCOON</small></span></a>
+      <div class="top-actions"><span class="saved"><i></i> Прогресс сохраняется</span><button id="pauseBtn" class="pause-btn">Ⅱ Пауза</button></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div><p class="overline">ТВОЙ БИЗНЕС · ТВОИ ПРАВИЛА</p><h1>Построй свою <em>заправочную</em> империю</h1><p class="subtitle">Обслуживай водителей, зарабатывай деньги и развивай свою АЗС.</p></div>
+        <div class="level-box"><div class="level-star">★</div><div><small>УРОВЕНЬ СТАНЦИИ</small><b id="level">1</b></div><div class="level-meter"><i id="levelBar"></i></div></div>
+      </section>
+
+      <section class="stats">
+        <article class="stat"><span class="stat-icon money-icon">₽</span><div><small>БАЛАНС</small><b id="cash">45 000 сум</b><label>Деньги станции</label></div></article>
+        <article class="stat"><span class="stat-icon fuel-icon">⛽</span><div class="wide"><small>ТОПЛИВО</small><b id="fuel">120 / 200 л</b><div class="meter"><i id="fuelBar"></i></div></div></article>
+        <article class="stat"><span class="stat-icon rep-icon">✦</span><div class="wide"><small>РЕПУТАЦИЯ</small><b id="rep">76 / 100</b><div class="meter"><i id="repBar"></i></div></div></article>
+        <article class="stat"><span class="stat-icon car-icon">🚘</span><div><small>ОБСЛУЖЕНО</small><b id="served">0</b><label>Довольных клиентов</label></div></article>
+      </section>
+
+      <div class="layout">
+        <section class="panel station-panel">
+          <div class="panel-head"><div><p class="overline">ОБЗОР СТАНЦИИ</p><h2>Моя заправка</h2></div><span id="shiftState" class="live-state"><i></i> СМЕНА ИДЁТ</span></div>
+          <div class="map-wrap"><canvas id="station" width="960" height="540" aria-label="Карта заправочной станции"></canvas><span class="map-chip left-chip">📍 ТВОЯ АЗС</span><span class="map-chip right-chip" id="mapCars">0 МАШИН</span></div>
+          <div class="legend"><span><i class="green-dot"></i> Рабочая колонка</span><span><i class="gold-dot"></i> Ожидает</span><small>Выбери клиента справа, чтобы заправить его.</small></div>
+        </section>
+
+        <aside class="side">
+          <section class="panel clients-panel">
+            <div class="panel-head"><div><p class="overline">НА ТЕРРИТОРИИ</p><h2>Клиенты <span class="count" id="queue">0</span></h2></div><i class="online"></i></div>
+            <div id="customers" class="customers"><div class="empty"><span>🚗</span><b>Пока никого нет</b><small>Скоро подъедут первые машины.</small></div></div>
+            <div class="selected">
+              <div class="selected-top"><small>ВЫБРАННЫЙ КЛИЕНТ</small><b id="clientStatus">—</b></div>
+              <p id="clientDetails">Выбери машину из списка выше.</p>
+              <button id="serveBtn" class="primary" disabled>⛽ Заправить клиента</button>
+              <small class="hint" id="serveHint">Для начала выбери ожидающего клиента.</small>
+            </div>
+          </section>
+          <section class="panel goal-panel"><div class="goal-top"><span>🏁</span><div><small>ЦЕЛЬ СМЕНЫ</small><b id="goalTitle">Обслужи 5 клиентов</b></div></div><div class="goal-meter"><i id="goalBar"></i></div><div class="goal-bottom"><span id="goalCount">0 / 5 клиентов</span><b>Награда: 5 000 сум</b></div></section>
+          <section class="panel log-panel"><div class="panel-head"><div><p class="overline">ЧТО ПРОИСХОДИТ</p><h2>Журнал событий</h2></div></div><div id="log" class="log"><small>Здесь появятся новости твоей станции.</small></div></section>
+        </aside>
+      </div>
+
+      <section class="management">
+        <div class="section-head"><div><p class="overline">РАЗВИВАЙСЯ И РАСТИ</p><h2>Управление станцией</h2></div><span class="section-note">Покупай улучшения за заработанные деньги</span></div>
+        <div class="upgrades">
+          <article class="upgrade"><div class="upgrade-icon blue">⛽</div><small>ЗАПАСЫ</small><h3>Закупить топливо</h3><p>Пополнить резервуар на 50 литров. Цена — 430 сум за литр.</p><b class="cost">До 21 500 сум</b><button id="buyFuel">Купить 50 л <span>→</span></button></article>
+          <article class="upgrade"><div class="upgrade-icon green">▤</div><small>РАСШИРЕНИЕ</small><h3>Новая колонка</h3><p>Ещё одно место для обслуживания. Максимум — 4 колонки.</p><b class="cost">28 000 сум</b><button id="buyPump">Улучшить <span>→</span></button></article>
+          <article class="upgrade"><div class="upgrade-icon orange">▥</div><small>ИНФРАСТРУКТУРА</small><h3>Большой резервуар</h3><p>Увеличивает вместимость хранилища ещё на 100 литров.</p><b class="cost">22 000 сум</b><button id="buyTank">Улучшить <span>→</span></button></article>
+          <article class="upgrade"><div class="upgrade-icon purple">🏪</div><small>НОВЫЙ БИЗНЕС</small><h3>Мини-маркет</h3><p>Открой магазин и получай дополнительный доход каждые 25 секунд.</p><b class="cost">36 000 сум</b><button id="buyShop">Построить <span>→</span></button></article>
+        </div>
+      </section>
+      <footer><span>MY GAS STATION <b>·</b> Браузерная игра</span><button id="restart">Начать заново</button></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="game.js"></script>
+</body></html>
