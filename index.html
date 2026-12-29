@@ -47,7 +47,7 @@
         <section class="panel map-panel">
           <div class="panel-head"><div><p class="eyebrow">ОБЗОР ТЕРРИТОРИИ</p><h2>Твоя АЗС</h2></div><span class="live-pill" id="shiftPill"><i></i> РАБОТАЕТ</span></div>
           <div class="map-frame">
-            <canvas id="stationMap" width="1100" height="650" aria-label="Изометрическая карта заправочной станции"></canvas>
+            <canvas id="stationMap" width="1100" height="650" aria-label="Изометрическая карта заправочной станции"></canvas><div id="scene3d" role="img" aria-label="Объёмная 3D-заправка"></div>
             <div class="map-tools"><button id="zoomOut" aria-label="Уменьшить масштаб">−</button><button id="zoomIn" aria-label="Увеличить масштаб">+</button><button id="resetCamera" aria-label="Сбросить камеру">⌖</button></div>
             <div class="map-tip">Перетаскивай карту · Колесо мыши — масштаб</div>
           </div>
@@ -127,5 +127,7 @@
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="scene3d.js"></script>
 <script src="game.js"></script>
 </body></html>
