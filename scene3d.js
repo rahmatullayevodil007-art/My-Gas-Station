@@ -342,7 +342,7 @@ function update(data) {
   updateVehicles(data);
 }
 
-let theta = 0.68, phi = 1.04, radius = 43;
+let theta = 0.68, phi = 0.82, radius = 50;
 const target = new THREE.Vector3(0, 0, 2);
 function placeCamera() {
   camera.position.set(
@@ -432,7 +432,7 @@ host.addEventListener("wheel", e => {
 window.station3dRenderer = {
   update: update,
   zoomBy: factor => { radius = Math.max(22, Math.min(76, radius * factor)); placeCamera(); },
-  resetCamera: () => { theta = 0.68; phi = 1.04; radius = 43; target.set(0, 0, 2); placeCamera(); }
+  resetCamera: () => { theta = 0.68; phi = 0.82; radius = 50; target.set(0, 0, 2); placeCamera(); }
 };
 
 const clock = new THREE.Clock();
