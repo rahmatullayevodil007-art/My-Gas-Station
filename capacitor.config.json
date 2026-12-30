@@ -1,0 +1,8 @@
+{
+  "appId": "com.mygasstation.game",
+  "appName": "My Gas Station",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
